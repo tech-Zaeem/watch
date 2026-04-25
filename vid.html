@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #video-frame {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <iframe id="video-frame" width="560" height="315" src="https://www.youtube.com/embed/L9L0NWLjgdc?si=TcmuzrYSOzSIILPX" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+    <script>
+        const iframe = document.getElementById('video-frame');
+        const clicks = [];
+        let isVisible = true;
+
+        document.addEventListener('click', () => {
+            const now = Date.now();
+            clicks.push(now);
+
+            // Remove clicks older than 6 seconds
+            while (clicks.length > 0 && now - clicks[0] > 6000) {
+                clicks.shift();
+            }
+
+            if (isVisible) {
+                // Check for 2 clicks within 3 seconds
+                const recentClicks = clicks.filter(t => now - t <= 3000);
+                if (recentClicks.length >= 2) {
+                    iframe.style.opacity = '0';
+                    isVisible = false;
+                    clicks.length = 0; // reset
+                }
+            } else {
+                // Check for 5 clicks within 6 seconds
+                if (clicks.length >= 5) {
+                    iframe.style.opacity = '1';
+                    isVisible = true;
+                    clicks.length = 0; // reset
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
